@@ -1029,6 +1029,10 @@ margin:6px 0 2px 8px;
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+
+#at5d_risktable .at5_riskspan{opacity:.8;}
+
 </style>
 
 
@@ -1036,7 +1040,7 @@ margin:6px 0 2px 8px;
 <script>
 var ipp = 0;
 var icat = 0;
-//var version = 260117;
+//var version = 260907;
 
 log = function() {    return Function.prototype.bind.call(console.log, console);}();
 warn = function() {    return Function.prototype.bind.call(console.warn, console);}();
@@ -1232,7 +1236,7 @@ for(var i=1;i<at5c_table.rows.length;i++)
 	var tabtr=[]
 
 	tabtr.push(tr.cells[1].innerText)
-	tabtr.push(Array.from(tr.cells[2].querySelectorAll("span[data-id]")).map(el => el.getAttribute('data-id')).join(','))
+	tabtr.push(Array.from(tr.cells[2].querySelectorAll("span[data-iduniq]")).map(el => el.getAttribute('data-iduniq')).join(','))
 	tabtr.push(Array.from(tr.cells[3].querySelectorAll("div[data-uid]")).map(el => el.getAttribute('data-uid')).join(','))
 	tabtr.push(tr.cells[4].querySelector('select').value)
 	tabtr.push(tr.cells[5].querySelector('select').value)
@@ -1596,7 +1600,7 @@ while(at5c_table.rows[1])at5c_table.rows[1].remove();
 savedata.at5c_table.forEach(e => {
 							var tr = at5c_add()
 							tr.cells[1].innerText=e[0]
-							PPL_clickTD=tr.cells[2];	e[1].split(',').map(Number).forEach(id => at5c_addrisk(id));
+							PPL_clickTD=tr.cells[2];	e[1].split(',').map(id => at5c_addrisk(id));
 							PPL_clickTD=tr.cells[3];	e[2].split(',').map(id => {if(id)add_ppl_inTD(id)});
 							tr.cells[4].querySelector('select').value=e[3]
 							tr.cells[5].querySelector('select').value=e[4]
@@ -5776,7 +5780,7 @@ for(var i=1;i<at4b_TABLE.rows.length;i++) // add new risk from at4b if not exist
 		var bulleEndTXT = document.querySelector("#"+bulleEndid).querySelector('.bulletxt').innerText
 		var txt = bulleStartTXT +"->"+ bulleEndTXT
 		
-		riskinfo.push({iduniq:iduniq,riskid:newid, dataidsave:dataidsave, txt:txt})
+		riskinfo.push({iduniq:iduniq,riskid:newid, dataidsave:dataidsave, txt:txt, grares:0, vrares:0})
 		}
 	}
 
@@ -5806,6 +5810,9 @@ riskinfo.forEach(risk => {
 	
 	at5a_writerisk(risk.iduniq,risk.riskid,risk.txt,VRA,GRA)
 	});
+	
+	
+at5d_RR()
 }
 
 
@@ -5845,7 +5852,7 @@ cell3.innerHTML="🔍"
 cell3.setAttribute('onclick',"at5a_clickriskinfo(this)");
 cell3.style.cursor = "pointer";
 
-document.querySelector('#at5a_'+vra+gra).innerHTML+="<span data-iduniq='"+iduniq+"'>R"+riskid+"</span>"
+document.querySelector('#at5a_'+vra+gra).innerHTML+="<span class='at5_riskspan' data-iduniq='"+iduniq+"'>R"+riskid+"</span>"
 }
 
 function at5a_clickriskinfo(elm)
@@ -5943,8 +5950,9 @@ at5c_table.querySelectorAll("[data-iduniq='"+iduniq+"']").forEach(e => {e.parent
 
 
 
-
 at5a_risktable.dataset.riskinfo=JSON.stringify(riskinfo)
+
+at5d_RR()
 }
 
 function at5c_add(){
@@ -6024,7 +6032,246 @@ Tmois.forEach(el => {
 				cell0.setAttribute('onclick',"at5c_chtime_remove("+i+")");
 				i++;
 				})
+				
+				
 }
+
+
+function at5d_RR()
+{
+
+var riskinfo = JSON.parse(at5a_risktable.dataset.riskinfo);
+
+at5d_riskres.innerHTML=""
+
+//SHOW
+riskinfo.forEach(risk => {
+
+	var row = at5d_riskres.insertRow();
+	//row.className="tr_deleteicon"
+
+	//var cell0 = row.insertCell();
+	var cell1 =	row.insertCell();
+	var cell2 =	row.insertCell();
+	var cell3 =	row.insertCell();
+	
+	var iduniq=risk.iduniq
+	
+	var tr = at4b_TABLE.querySelector("[data-dataidsave='"+risk.dataidsave+"']")
+	var idsrov = tr.dataset.idsrov
+	var ider = at2c_srovlist.querySelector("[data-idsrov='"+idsrov+"']").dataset.ider
+	var GRA = at1c_table.querySelector("[data-ider='"+ider+"']").querySelector('.gravitespan').innerText
+	var VRA = parseInt(tr.dataset.v)
+	
+	var GRAres=GRA
+	var VRAres=VRA
+	if(risk.grares)GRAres=risk.grares
+	if(risk.vrares)VRAres=risk.vrares
+	
+	cell1.innerHTML="<span class='riskid' data-iduniq="+iduniq+" style='color:var(--color);font-weight:bold;'>R"+risk.riskid+"</span> :"
+	cell2.innerHTML="Gravité:"+GRA+"-><select class='typegra' data-default="+GRA+" onmousedown='at5d_opensel(this)' onchange='at5d_chsel(this)' data-iduniq="+iduniq+"><option>"+GRAres+"</option></select>"+ " Vraisemblance:"+VRA+"-><select class='typevra' data-default="+VRA+" onmousedown='at5d_opensel(this)' onchange='at5d_chsel(this)' data-iduniq="+iduniq+"><option>"+VRAres+"</option></select>";cell2.dataset.iduniq=iduniq;
+
+	});
+	
+	
+
+at5d_table()
+}
+
+
+
+
+
+
+function at5d_opensel(elm)
+{
+ setTimeout(() => {
+    at5d_opensel10ms(elm)
+  }, 10);
+}
+
+function at5d_opensel10ms(elm)
+{
+var iduniq= elm.dataset.iduniq;
+
+var value=parseInt(elm.value)
+var def_value=parseInt(elm.dataset.default)
+
+var HTML=""
+for(var i=1;i<=4;i++)
+	{
+	var isdisabled =""
+	var isselected =""
+	
+	if(value==i)
+		isselected="selected='true'"
+		
+	if(def_value<i)
+		isdisabled = "disabled='disabled'"
+		
+	HTML+="<option value="+i+" "+isdisabled+" "+isselected+">"+i+"</option>"
+	}
+	
+elm.innerHTML=HTML
+}
+
+function at5d_chsel(elm)
+{
+
+var type=elm.className
+
+
+
+var iduniq= elm.dataset.iduniq;
+var riskinfo = JSON.parse(at5a_risktable.dataset.riskinfo);
+
+const item = riskinfo.find(i => i.iduniq === iduniq);
+if (!item) error("risk not found")
+
+var newvalue=parseInt(elm.value)
+
+if(type=="typegra")	item.grares=newvalue;
+if(type=="typevra")	item.vrares=newvalue;
+
+
+
+
+
+
+at5a_risktable.dataset.riskinfo=JSON.stringify(riskinfo)
+
+
+at5d_table()
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function at5d_table()
+{
+at5d_risktable.innerHTML=at5a_risktable.innerHTML
+
+var riskinfo = JSON.parse(at5a_risktable.dataset.riskinfo);
+// add only residuel
+
+riskinfo.forEach(risk => {
+
+	var riskid=risk.riskid
+	var iduniq=risk.iduniq
+	
+	var tr = at4b_TABLE.querySelector("[data-dataidsave='"+risk.dataidsave+"']")
+	var idsrov = tr.dataset.idsrov
+	var ider = at2c_srovlist.querySelector("[data-idsrov='"+idsrov+"']").dataset.ider
+	var GRA = at1c_table.querySelector("[data-ider='"+ider+"']").querySelector('.gravitespan').innerText
+	var VRA = parseInt(tr.dataset.v)
+	
+	var GRAres=GRA
+	var VRAres=VRA
+	if(risk.grares)GRAres=risk.grares
+	if(risk.vrares)VRAres=risk.vrares
+	
+	document.querySelector('#at5d_risktable').querySelector('#at5a_'+VRAres+GRAres).innerHTML+="<span class='at5_riskres res_"+iduniq+"' data-iduniq='"+iduniq+"'>R"+riskid+"</span>"
+	});
+
+
+// ADD arrow
+
+
+// at5_riskspan
+// at5_riskres
+
+at5d_risktable.querySelectorAll('.at5_riskspan').forEach(el => {
+
+		var elm = el
+		var iduniq = el.dataset.iduniq
+		
+		var elmres=at5d_risktable.querySelector('.res_'+iduniq)
+		
+		
+		createArrowBetween(	elm,elmres)
+		})
+
+}
+
+
+
+function createArrowBetween(el1, el2) {
+  const container = document.getElementById("at5d_risktable");
+
+  const r1 = el1.getBoundingClientRect();
+  const r2 = el2.getBoundingClientRect();
+  const rc = container.getBoundingClientRect();
+
+  // centres RELATIFS au container
+  let x1 = r1.left - rc.left + r1.width / 2;
+  let y1 = r1.top - rc.top + r1.height / 2;
+
+  let x2 = r2.left - rc.left + r2.width / 2;
+  let y2 = r2.top - rc.top + r2.height / 2;
+
+  // vecteur
+  let dx = x2 - x1;
+  let dy = y2 - y1;
+  let dist = Math.sqrt(dx*dx + dy*dy);
+
+  if (dist === 0) return;
+
+  // normalisation
+  let ux = dx / dist;
+  let uy = dy / dist;
+
+  // appliquer le retrait de 20px
+  x1 += ux * 15;
+  y1 += uy * 15;
+
+  x2 -= ux * 20;
+  y2 -= uy * 20;
+
+  dx = x2 - x1;
+  dy = y2 - y1;
+  const length = Math.sqrt(dx*dx + dy*dy);
+  const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+  // création ligne
+  const arrow = document.createElement("div");
+  arrow.style.position = "absolute";
+  arrow.style.left = x1 + "px";
+  arrow.style.top = y1 -2+ "px";
+  arrow.style.width = length + "px";
+  arrow.style.height = "2px";
+  arrow.style.background = "white";
+  arrow.style.transformOrigin = "left center";
+  arrow.style.transform = `rotate(${angle}deg)`;
+
+  // pointe
+  const head = document.createElement("div");
+  head.style.position = "absolute";
+  head.style.right = "-6px";
+  head.style.top = "-4px";
+  head.style.borderLeft = "8px solid white";
+  head.style.borderTop = "5px solid transparent";
+  head.style.borderBottom = "5px solid transparent";
+
+  arrow.appendChild(head);
+  container.appendChild(arrow);
+}
+
 
 
 
@@ -6110,6 +6357,8 @@ function at5c_clickaddrisk(id)
 divchoice_close()
 at5c_addrisk(id)
 at5c_drawchooserisk(PPL_clickTD)
+
+at5d_table()
 }
 
 
@@ -6134,7 +6383,7 @@ function at5c_tagriskHTML(iduniq,riskid)
 {
 return `
 	<span data-iduniq='${iduniq}'>R${riskid}</span>
-	<button type="button" onclick='this.parentElement.remove()'>×</button>`
+	<button type="button" onclick='this.parentElement.remove();'>×</button>`
 }
 
 function at5c_chtime_add()
@@ -6548,7 +6797,7 @@ setTimeout(() => {
 <br/><br/>
 
 <table id="at2b_srovlist" style="width:1200px;border: 2px solid #E2D3E0;border-collapse:collapse;margin: 8px;">
-<tr style='background-color:#E2D3E0'><td></td><td></td><td width="130px">Source de Risque</td><td></td><td>Objectif Visés</td><td style="width:180px;">Cotation</td><td>Pertinence</td><td>Retenu</td><td>Justification</td></tr>
+<tr style='background-color:#E2D3E0'><td></td><td></td><td width="130px">Source de Risque</td><td></td><td>Objectif Visés</td><td style="width:180px;"></td><td>Pertinence</td><td>Retenu</td><td>Justification</td></tr>
 </table>
 
 
@@ -7090,14 +7339,22 @@ impérativement être prises à court terme. Dans le cas contraire, tout ou part
 <br/>
 <br/>
 <span class="big at5bg">5.D</span><span style="border-bottom:#FED6EB solid 3px;">Risques résiduels</span>
+
+<br/>
+<br/>
+Estimation du risque résiduel :<br/>
+<table id="at5d_riskres">
+
+
+</table>
 <br/>
 <br/>
 
+<table id="at5d_risktable" class="at5_risk" style="position:relative;"></table>
 
+<br/>
+<br/>
 </div>
-
-
-
 
 
 </div>
