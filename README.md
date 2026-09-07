@@ -1,5 +1,5 @@
 # EBIOS-RM-Graph
-Aide à créer des graphiques et schémas pour la méthode EBIOS Risk Manager
+Permet de réaliser des analyses de risques selon la méthode EBIOS Risk Manager
 
 ## Utilisation
 ### Utilisation en ligne
@@ -31,8 +31,13 @@ Aide à créer des graphiques et schémas pour la méthode EBIOS Risk Manager
 <img src="https://raw.githubusercontent.com/seb1k/EBIOS-RM-Graph/refs/heads/main/img/4a-ebios-scenarios-operationnels.png" 
      alt="EBIOS RM scenarios operationnels" 
      width="600">
+     
+### Atelier 5
+<img src="https://raw.githubusercontent.com/seb1k/EBIOS-RM-Graph/refs/heads/main/img/tabrisk.png" 
+     alt="cartographie des risques" 
+     >
 
-
+     
 ## Fonctionnalités
 - Interface claire et intuitive permettant une prise en main rapide.
 - Création des scénarios à la souris : construction visuelle des scénarios par glisser-déposer.
